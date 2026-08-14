@@ -1,4 +1,5 @@
 import { addAllowedOrigin, getAllowedOrigins, removeAllowedOrigin } from "../lib/allowedOrigins";
+import { getCachedCurriculumAnalysis } from "../lib/curriculumCache";
 import type { ScrapeRequest, ScrapeResponse } from "../messages";
 
 const form = document.querySelector<HTMLFormElement>("#login-form")!;
@@ -6,6 +7,28 @@ const usernameInput = document.querySelector<HTMLInputElement>("#username")!;
 const passwordInput = document.querySelector<HTMLInputElement>("#password")!;
 const statusEl = document.querySelector<HTMLParagraphElement>("#status")!;
 const outputEl = document.querySelector<HTMLPreElement>("#output")!;
+
+// --- Cached-data view --------------------------------------------------
+
+const cachedInfoEl = document.querySelector<HTMLDivElement>("#cached-info")!;
+const cachedMessageEl = document.querySelector<HTMLParagraphElement>("#cached-message")!;
+const updateDataButton = document.querySelector<HTMLButtonElement>("#update-data-btn")!;
+
+async function showCachedViewIfDataExists(): Promise<void> {
+  const cached = await getCachedCurriculumAnalysis();
+  if (!cached) return;
+
+  cachedMessageEl.textContent = `Dados buscados em ${new Date(cached.fetchedAt).toLocaleString("pt-BR")}.`;
+  cachedInfoEl.hidden = false;
+  form.hidden = true;
+}
+
+updateDataButton.addEventListener("click", () => {
+  cachedInfoEl.hidden = true;
+  form.hidden = false;
+});
+
+showCachedViewIfDataExists();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
