@@ -4,6 +4,7 @@ dist/
 *.pem
 *.xpi
 .DS_Store
+ufrgs-connect-*.zip
 
 # Internal scraper research — never publish, may reference real page captures
 docs/scraper-notes/

@@ -1,10 +1,9 @@
-import { build, context } from "esbuild";
+import { build as esbuildBuild, context } from "esbuild";
 import { cp, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const watch = process.argv.includes("--watch");
 
 const entryPoints = [
   "src/background.ts",
@@ -45,12 +44,23 @@ const buildOptions = {
   logLevel: "info",
 };
 
-if (watch) {
+export async function build() {
+  await esbuildBuild(buildOptions);
+  await copyStaticFiles();
+}
+
+async function watchBuild() {
   const ctx = await context(buildOptions);
   await copyStaticFiles();
   await ctx.watch();
   console.log("Watching for changes...");
-} else {
-  await build(buildOptions);
-  await copyStaticFiles();
+}
+
+const isMain = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMain) {
+  if (process.argv.includes("--watch")) {
+    await watchBuild();
+  } else {
+    await build();
+  }
 }
