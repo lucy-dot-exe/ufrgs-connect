@@ -1,5 +1,6 @@
 import { addAllowedOrigin, getAllowedOrigins, removeAllowedOrigin } from "../lib/allowedOrigins";
 import { getCachedCurriculumAnalysis } from "../lib/curriculumCache";
+import { getSavedUsername, saveUsername } from "../lib/savedUsername";
 import type { ScrapeRequest, ScrapeResponse } from "../messages";
 
 const form = document.querySelector<HTMLFormElement>("#login-form")!;
@@ -36,6 +37,10 @@ updateDataButton.addEventListener("click", () => {
 
 showCachedViewIfDataExists();
 
+getSavedUsername().then((saved) => {
+  if (saved) usernameInput.value = saved;
+});
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -55,6 +60,8 @@ form.addEventListener("submit", async (event) => {
     statusEl.textContent = `Erro: ${response.error}`;
     return;
   }
+
+  await saveUsername(request.username);
 
   if (originToApprove) {
     await addAllowedOrigin(originToApprove);
