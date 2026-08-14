@@ -20,3 +20,7 @@ export async function getCachedCurriculumAnalysis(): Promise<CachedCurriculumAna
   const stored = await chrome.storage.local.get(STORAGE_KEY);
   return stored[STORAGE_KEY] ?? null;
 }
+
+export async function clearCurriculumAnalysis(): Promise<void> {
+  await chrome.storage.local.remove(STORAGE_KEY);
+}

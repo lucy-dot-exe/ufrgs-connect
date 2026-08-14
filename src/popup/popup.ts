@@ -1,5 +1,5 @@
 import { addAllowedOrigin } from "../lib/allowedOrigins";
-import { getCachedCurriculumAnalysis } from "../lib/curriculumCache";
+import { clearCurriculumAnalysis, getCachedCurriculumAnalysis } from "../lib/curriculumCache";
 import { getSavedUsername, saveUsername } from "../lib/savedUsername";
 import type { ScrapeRequest, ScrapeResponse } from "../messages";
 
@@ -20,6 +20,7 @@ const originToApprove = new URLSearchParams(location.search).get("originToApprov
 const cachedInfoEl = document.querySelector<HTMLDivElement>("#cached-info")!;
 const cachedMessageEl = document.querySelector<HTMLParagraphElement>("#cached-message")!;
 const updateDataButton = document.querySelector<HTMLButtonElement>("#update-data-btn")!;
+const clearDataButton = document.querySelector<HTMLButtonElement>("#clear-data-btn")!;
 
 function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -49,6 +50,12 @@ async function showCachedViewIfDataExists(): Promise<void> {
 }
 
 updateDataButton.addEventListener("click", () => {
+  cachedInfoEl.hidden = true;
+  form.hidden = false;
+});
+
+clearDataButton.addEventListener("click", async () => {
+  await clearCurriculumAnalysis();
   cachedInfoEl.hidden = true;
   form.hidden = false;
 });
