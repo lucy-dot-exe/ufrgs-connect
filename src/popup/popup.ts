@@ -8,6 +8,12 @@ const passwordInput = document.querySelector<HTMLInputElement>("#password")!;
 const statusEl = document.querySelector<HTMLParagraphElement>("#status")!;
 const outputEl = document.querySelector<HTMLPreElement>("#output")!;
 
+// Set only when this popup window was opened via the external OPEN_LOGIN
+// message (background.ts passes it in the URL) -- a successful login here
+// auto-approves that origin to read the refreshed data, since the user just
+// actively completed a login on its behalf.
+const originToApprove = new URLSearchParams(location.search).get("originToApprove");
+
 // --- Cached-data view --------------------------------------------------
 
 const cachedInfoEl = document.querySelector<HTMLDivElement>("#cached-info")!;
@@ -50,7 +56,12 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  statusEl.textContent = "Pronto.";
+  if (originToApprove) {
+    await addAllowedOrigin(originToApprove);
+    statusEl.textContent = `Pronto. ${originToApprove} agora pode acessar seus dados.`;
+  } else {
+    statusEl.textContent = "Pronto.";
+  }
   outputEl.textContent = JSON.stringify(response.data, null, 2);
 });
 
