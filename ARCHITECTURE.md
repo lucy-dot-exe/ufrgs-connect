@@ -59,10 +59,15 @@ already-scraped data, nothing else, via `chrome.runtime.onMessageExternal`:
    the user responds. `GET_CURRICULUM_ANALYSIS` itself never prompts; it
    only ever silently succeeds or fails, the same way checking
    `Notification.permission` doesn't itself trigger a prompt.
-4. Credentials and the login flow are **never** reachable from
-   `onMessageExternal` — external messages can only ever read the cache or
-   request the consent prompt; neither message type accepts a
-   username/password field.
+4. Credentials are **never** reachable from `onMessageExternal` — no message
+   type accepts a username/password field. A page can send `{ type:
+   "OPEN_LOGIN" }` to ask the extension to (re)fetch data, but that only
+   opens the extension's own popup UI in a window; the user still types
+   their password directly into the extension, never into the requesting
+   page. If the resulting login succeeds, the requesting origin is
+   auto-approved to read the refreshed data (folds the consent step into
+   the same action, since the user already had to actively complete a login
+   for that origin).
 5. Revocation: remove the origin from the popup's "Sites conectados" list
    (the same allowlist both approval paths write to).
 

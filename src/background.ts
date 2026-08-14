@@ -7,6 +7,8 @@ import { login, fetchCurriculumAnalysisHtml } from "./lib/ufrgsClient";
 import type {
   GetDataRequest,
   GetDataResponse,
+  OpenLoginRequest,
+  OpenLoginResponse,
   ParseRequest,
   ParseResponse,
   RequestAccessRequest,
@@ -101,13 +103,46 @@ async function openConsentWindow(origin: string): Promise<void> {
   }
 }
 
+// windowId of an already-open login popup per requesting origin, same
+// dedupe rationale as pendingConsentWindows above.
+const pendingLoginWindows = new Map<string, number>();
+
+chrome.windows.onRemoved.addListener((windowId) => {
+  for (const [origin, id] of pendingLoginWindows) {
+    if (id === windowId) pendingLoginWindows.delete(origin);
+  }
+});
+
+async function openLoginWindow(origin: string): Promise<void> {
+  const existingWindowId = pendingLoginWindows.get(origin);
+  if (existingWindowId !== undefined) {
+    try {
+      await chrome.windows.update(existingWindowId, { focused: true });
+      return;
+    } catch {
+      pendingLoginWindows.delete(origin); // window was already closed
+    }
+  }
+
+  // Same popup.html the toolbar icon opens, just in a window instead of the
+  // action popup (MV3 can't programmatically open the action popup outside
+  // a user gesture) and told which origin to auto-approve on success.
+  const url = chrome.runtime.getURL(
+    `popup/popup.html?originToApprove=${encodeURIComponent(origin)}`
+  );
+  const win = await chrome.windows.create({ url, type: "popup", width: 420, height: 600 });
+  if (win.id !== undefined) {
+    pendingLoginWindows.set(origin, win.id);
+  }
+}
+
 // External messages — from any web page (externally_connectable is
 // deliberately *://*/*, see ARCHITECTURE.md). sender.origin is verified by
 // Chrome itself, not spoofable by page script, so it's the actual gate: only
 // origins the user has explicitly approved get a response, and even then
 // only already-cached data — never credentials or a live login.
 chrome.runtime.onMessageExternal.addListener(
-  (message: GetDataRequest | RequestAccessRequest, sender, sendResponse) => {
+  (message: GetDataRequest | RequestAccessRequest | OpenLoginRequest, sender, sendResponse) => {
     const origin = sender.origin;
     if (!origin) return undefined;
 
@@ -148,6 +183,15 @@ chrome.runtime.onMessageExternal.addListener(
 
         await openConsentWindow(origin);
         const response: RequestAccessResponse = { ok: false, pending: true };
+        sendResponse(response);
+      })();
+      return true; // keep the message channel open for the async sendResponse above
+    }
+
+    if (message?.type === "OPEN_LOGIN") {
+      (async () => {
+        await openLoginWindow(origin);
+        const response: OpenLoginResponse = { ok: true };
         sendResponse(response);
       })();
       return true; // keep the message channel open for the async sendResponse above

@@ -71,3 +71,16 @@ export type RequestAccessResponse =
   | { ok: true }
   | { ok: false; pending: true }
   | { ok: false; pending: false; error: string };
+
+// Sent by external web pages to ask the user to (re)log in — covers both
+// "no data yet, please fetch it" and "data is stale, please reload it".
+// Never returns credentials or data itself: it just surfaces the extension's
+// own login UI in a window, where the user types their password directly
+// into the extension (never into the requesting page). If the resulting
+// login succeeds, the requesting origin is auto-approved to read the
+// refreshed data via GET_CURRICULUM_ANALYSIS.
+export interface OpenLoginRequest {
+  type: "OPEN_LOGIN";
+}
+
+export type OpenLoginResponse = { ok: true } | { ok: false; error: string };
