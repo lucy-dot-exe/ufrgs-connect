@@ -29,6 +29,16 @@ body {
   justify-content: center;
 }
 
+/* Set by popup.ts when this page is opened as its own browser window
+   (via OPEN_LOGIN) instead of the toolbar's auto-sized action popup --
+   only then does the body actually get a full-size viewport to center
+   within, so this rule must stay scoped to avoid breaking the popup. */
+body.full-window {
+  width: 100%;
+  min-height: 100vh;
+  align-items: center;
+}
+
 .card {
   width: 100%;
   max-width: 320px;

@@ -15,6 +15,12 @@ const statusEl = document.querySelector<HTMLParagraphElement>("#status")!;
 // actively completed a login on its behalf.
 const originToApprove = new URLSearchParams(location.search).get("originToApprove");
 
+// Same signal doubles as "am I a standalone window, not the toolbar's
+// auto-sized action popup" -- only OPEN_LOGIN opens this page that way.
+if (originToApprove !== null) {
+  document.body.classList.add("full-window");
+}
+
 // --- Loading view --------------------------------------------------
 
 const loadingViewEl = document.querySelector<HTMLDivElement>("#loading-view")!;

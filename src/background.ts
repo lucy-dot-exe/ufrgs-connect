@@ -144,7 +144,11 @@ async function openLoginWindow(origin: string): Promise<void> {
   const url = chrome.runtime.getURL(
     `popup/popup.html?originToApprove=${encodeURIComponent(origin)}`
   );
-  const win = await chrome.windows.create({ url, type: "popup", width: 420, height: 600 });
+  // Close to the card's natural size (roughly 360x400) plus window chrome
+  // overhead, so it doesn't open as a large mostly-empty window -- the
+  // "full-window" centering in popup.css covers any remaining slack for
+  // taller states (e.g. the safety-info view).
+  const win = await chrome.windows.create({ url, type: "popup", width: 380, height: 480 });
   if (win.id !== undefined) {
     pendingLoginWindows.set(origin, win.id);
   }
