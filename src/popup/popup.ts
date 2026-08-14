@@ -21,11 +21,29 @@ const cachedInfoEl = document.querySelector<HTMLDivElement>("#cached-info")!;
 const cachedMessageEl = document.querySelector<HTMLParagraphElement>("#cached-message")!;
 const updateDataButton = document.querySelector<HTMLButtonElement>("#update-data-btn")!;
 
+function pluralize(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatRelativeTime(timestampMs: number): string {
+  const diffSeconds = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+  if (diffSeconds < 60) return "agora mesmo";
+
+  const diffMinutes = Math.floor(diffSeconds / 60);
+  if (diffMinutes < 60) return `há ${pluralize(diffMinutes, "minuto", "minutos")}`;
+
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) return `há ${pluralize(diffHours, "hora", "horas")}`;
+
+  const diffDays = Math.floor(diffHours / 24);
+  return `há ${pluralize(diffDays, "dia", "dias")}`;
+}
+
 async function showCachedViewIfDataExists(): Promise<void> {
   const cached = await getCachedCurriculumAnalysis();
   if (!cached) return;
 
-  cachedMessageEl.textContent = `Dados buscados em ${new Date(cached.fetchedAt).toLocaleString("pt-BR")}.`;
+  cachedMessageEl.textContent = `Dados buscados ${formatRelativeTime(cached.fetchedAt)}.`;
   cachedInfoEl.hidden = false;
   form.hidden = true;
 }
