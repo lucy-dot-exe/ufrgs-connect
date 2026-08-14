@@ -1,5 +1,7 @@
 # UFRGS Connect
 
+*[Leia em Português](./README.pt-BR.md)*
+
 An unofficial, open-source browser extension that lets a UFRGS student fetch
 their own academic data (schedule, enrollment status, etc.) from UFRGS's own
 systems, using their own login, entirely inside their own browser.
