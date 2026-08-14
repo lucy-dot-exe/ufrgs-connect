@@ -7,7 +7,17 @@
   </head>
   <body>
     <h1>UFRGS Connect</h1>
-    <p>Not connected yet.</p>
+    <form id="login-form">
+      <label for="username">Cartão / usuário</label>
+      <input id="username" name="username" type="text" autocomplete="username" required />
+
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+      <button type="submit">Buscar Análise Curricular</button>
+    </form>
+    <p id="status"></p>
+    <pre id="output"></pre>
     <script src="popup.js"></script>
   </body>
 </html>

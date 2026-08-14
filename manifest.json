@@ -9,7 +9,7 @@
   "action": {
     "default_popup": "popup/popup.html"
   },
-  "permissions": ["storage", "cookies"],
+  "permissions": ["storage", "cookies", "offscreen"],
   "host_permissions": [
     "https://www1.ufrgs.br/*"
   ],

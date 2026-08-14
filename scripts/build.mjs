@@ -10,12 +10,14 @@ const entryPoints = [
   "src/background.ts",
   "src/content/ufrgs-scraper.ts",
   "src/popup/popup.ts",
+  "src/offscreen/offscreen.ts",
 ];
 
 const staticFiles = [
   ["manifest.json", "manifest.json"],
   ["src/popup/popup.html", "popup/popup.html"],
   ["src/popup/popup.css", "popup/popup.css"],
+  ["src/offscreen/offscreen.html", "offscreen/offscreen.html"],
 ];
 
 async function copyStaticFiles() {
