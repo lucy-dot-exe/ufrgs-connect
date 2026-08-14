@@ -1,3 +1,7 @@
+[hidden] {
+  display: none !important;
+}
+
 body {
   width: 420px;
   font-family: system-ui, sans-serif;
