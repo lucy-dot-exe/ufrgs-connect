@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.crx
+*.pem
+*.xpi
+.DS_Store
