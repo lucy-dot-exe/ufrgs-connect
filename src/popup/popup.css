@@ -125,6 +125,46 @@ h1 {
   margin-top: 0;
 }
 
+#safety-view {
+  margin-bottom: 14px;
+}
+
+.safety-paragraph {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.safety-paragraph a {
+  color: var(--accent);
+}
+
+#safety-back-btn {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+}
+
+#safety-back-btn:hover {
+  background: var(--border);
+}
+
+.link-button {
+  display: block;
+  margin: 10px auto 0;
+  background: none;
+  padding: 0;
+  border: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.link-button:hover {
+  color: var(--accent);
+}
+
 form {
   display: flex;
   flex-direction: column;

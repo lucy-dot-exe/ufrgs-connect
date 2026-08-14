@@ -33,6 +33,12 @@ const connectedTimeEl = document.querySelector<HTMLParagraphElement>("#connected
 const updateDataButton = document.querySelector<HTMLButtonElement>("#update-data-btn")!;
 const clearDataButton = document.querySelector<HTMLButtonElement>("#clear-data-btn")!;
 
+// --- Safety-info view --------------------------------------------------
+
+const safetyViewEl = document.querySelector<HTMLDivElement>("#safety-view")!;
+const safetyLinkButton = document.querySelector<HTMLButtonElement>("#safety-link-btn")!;
+const safetyBackButton = document.querySelector<HTMLButtonElement>("#safety-back-btn")!;
+
 function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
@@ -56,13 +62,23 @@ function showConnectedView(cached: CachedCurriculumAnalysis): void {
   connectedTimeEl.textContent = `Conectado ${formatRelativeTime(cached.fetchedAt)}.`;
   connectedViewEl.hidden = false;
   loadingViewEl.hidden = true;
+  safetyViewEl.hidden = true;
   form.hidden = true;
+  safetyLinkButton.hidden = true;
 }
 
 function showLoginForm(): void {
   connectedViewEl.hidden = true;
   loadingViewEl.hidden = true;
+  safetyViewEl.hidden = true;
   form.hidden = false;
+  safetyLinkButton.hidden = false;
+}
+
+function showSafetyView(): void {
+  form.hidden = true;
+  safetyLinkButton.hidden = true;
+  safetyViewEl.hidden = false;
 }
 
 updateDataButton.addEventListener("click", showLoginForm);
@@ -71,6 +87,9 @@ clearDataButton.addEventListener("click", async () => {
   await clearCurriculumAnalysis();
   showLoginForm();
 });
+
+safetyLinkButton.addEventListener("click", showSafetyView);
+safetyBackButton.addEventListener("click", showLoginForm);
 
 getCachedCurriculumAnalysis().then((cached) => {
   if (cached) showConnectedView(cached);
@@ -93,6 +112,7 @@ form.addEventListener("submit", async (event) => {
   loadingMessageEl.textContent = "Conectando...";
   loadingViewEl.hidden = false;
   form.hidden = true;
+  safetyLinkButton.hidden = true;
   passwordInput.value = ""; // never keep the password in the DOM longer than needed
 
   const response: ScrapeResponse = await chrome.runtime.sendMessage(request);
@@ -100,6 +120,7 @@ form.addEventListener("submit", async (event) => {
   if (!response.ok) {
     loadingViewEl.hidden = true;
     form.hidden = false;
+    safetyLinkButton.hidden = false;
     statusEl.textContent = `Erro: ${response.error}`;
     return;
   }

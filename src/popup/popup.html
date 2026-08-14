@@ -25,6 +25,31 @@
         </div>
       </div>
 
+      <div id="safety-view" hidden>
+        <p class="safety-paragraph">
+          Suas credenciais nunca são armazenadas. A extensão faz login
+          diretamente nas páginas da UFRGS, dentro do seu navegador — sua
+          senha nunca é salva, nem enviada para nenhum servidor nosso.
+        </p>
+        <p class="safety-paragraph">
+          Apenas dados específicos são buscados (por enquanto, a Análise
+          Curricular) e ficam salvos localmente no seu navegador, só para
+          uso seu e de sites que você aprovar.
+        </p>
+        <p class="safety-paragraph">
+          O projeto é open source — qualquer pessoa pode conferir o
+          código:
+          <a href="https://github.com/lucy-dot-exe/ufrgs-connect" target="_blank" rel="noopener"
+            >github.com/lucy-dot-exe/ufrgs-connect</a
+          >.
+        </p>
+        <p class="safety-paragraph">
+          A UFRGS não oferece uma API oficial para esses dados — automatizar
+          o login é a única forma de acessá-los programaticamente.
+        </p>
+        <button id="safety-back-btn" type="button">Voltar</button>
+      </div>
+
       <form id="login-form">
         <label for="username">Cartão / usuário</label>
         <input id="username" name="username" type="text" autocomplete="username" required />
@@ -34,6 +59,7 @@
 
         <button type="submit">Conectar</button>
       </form>
+      <button id="safety-link-btn" type="button" class="link-button">É seguro?</button>
       <p id="status"></p>
     </div>
 
