@@ -13,9 +13,16 @@ import type {
   ParseResponse,
   RequestAccessRequest,
   RequestAccessResponse,
+  ScrapeProgressMessage,
   ScrapeRequest,
   ScrapeResponse,
 } from "./messages";
+
+function reportProgress(message: string): void {
+  const progress: ScrapeProgressMessage = { type: "SCRAPE_PROGRESS", message };
+  // Fire-and-forget: no listener (e.g. the popup already closed) is fine.
+  chrome.runtime.sendMessage(progress).catch(() => {});
+}
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log("UFRGS Connect installed.");
@@ -43,17 +50,22 @@ async function parseCurriculumAnalysisHtml(html: string): Promise<ParseResponse>
 
 async function scrapeCurriculumAnalysis(username: string, password: string): Promise<ScrapeResponse> {
   try {
+    reportProgress("Fazendo login...");
     const loggedIn = await login(username, password);
     if (!loggedIn) {
       return { ok: false, error: "Login failed. Check your credentials." };
     }
 
+    reportProgress("Buscando Análise Curricular...");
     const html = await fetchCurriculumAnalysisHtml();
+
+    reportProgress("Processando dados...");
     const parsed = await parseCurriculumAnalysisHtml(html);
     if (!parsed.ok) {
       return { ok: false, error: parsed.error };
     }
 
+    reportProgress("Salvando...");
     await saveCurriculumAnalysis(parsed.data);
     return { ok: true, data: parsed.data };
   } catch (err) {

@@ -31,17 +31,76 @@ h1 {
   margin: 0 0 14px;
 }
 
-#cached-info {
+#loading-view {
   margin-bottom: 14px;
   padding: 10px 12px;
   background: var(--surface);
   border-radius: var(--radius);
 }
 
-#cached-message {
+#loading-message {
   margin: 0 0 8px;
   font-size: 13px;
   color: var(--muted);
+}
+
+.progress-bar {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.progress-bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  animation: progress-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-slide {
+  0% {
+    left: -40%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+#connected-view {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.connected-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#connected-user,
+#connected-time {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.button-row button {
+  flex: 1;
+  margin-top: 0;
 }
 
 form {
@@ -93,20 +152,19 @@ button[type="submit"]:hover,
   background: var(--accent-hover);
 }
 
+#clear-data-btn {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+#clear-data-btn:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
 #status {
   font-size: 12px;
   min-height: 14px;
   margin: 10px 0 0;
-}
-
-#output {
-  max-height: 320px;
-  overflow: auto;
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 10px;
-  font-size: 11px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  margin-top: 8px;
 }

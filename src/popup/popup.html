@@ -8,10 +8,19 @@
   <body>
     <h1>UFRGS Connect</h1>
 
-    <div id="cached-info" hidden>
-      <p id="cached-message"></p>
-      <button id="update-data-btn" type="button">Atualizar dados</button>
-      <button id="clear-data-btn" type="button">Limpar dados</button>
+    <div id="loading-view" hidden>
+      <p id="loading-message">Conectando...</p>
+      <div class="progress-bar"><div class="progress-bar-fill"></div></div>
+    </div>
+
+    <div id="connected-view" hidden>
+      <p class="connected-title">Análise Curricular</p>
+      <p id="connected-user"></p>
+      <p id="connected-time"></p>
+      <div class="button-row">
+        <button id="update-data-btn" type="button">Atualizar dados</button>
+        <button id="clear-data-btn" type="button">Limpar dados</button>
+      </div>
     </div>
 
     <form id="login-form">
@@ -24,7 +33,6 @@
       <button type="submit">Conectar</button>
     </form>
     <p id="status"></p>
-    <pre id="output"></pre>
 
     <script src="popup.js"></script>
   </body>

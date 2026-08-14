@@ -44,6 +44,15 @@ export type ScrapeResponse =
   | { ok: true; data: CurriculumAnalysis }
   | { ok: false; error: string };
 
+// Broadcast (not request/response) from background.ts to any open extension
+// page while a scrape is in progress, so the popup can show live step-by-step
+// status instead of one static "loading" message. There may be no listener
+// (e.g. the popup already closed) -- that's fine, it's fire-and-forget.
+export interface ScrapeProgressMessage {
+  type: "SCRAPE_PROGRESS";
+  message: string;
+}
+
 export type ParseResponse =
   | { ok: true; data: CurriculumAnalysis }
   | { ok: false; error: string };
