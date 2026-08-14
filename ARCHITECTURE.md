@@ -68,8 +68,13 @@ already-scraped data, nothing else, via `chrome.runtime.onMessageExternal`:
    auto-approved to read the refreshed data (folds the consent step into
    the same action, since the user already had to actively complete a login
    for that origin).
-5. Revocation: remove the origin from the popup's "Sites conectados" list
-   (the same allowlist both approval paths write to).
+5. Revocation: the allowlist (`src/lib/allowedOrigins.ts`, `chrome.storage.local`)
+   is still the single source of truth for who can read data, but the popup's
+   "Sites conectados" management UI (view/add/remove) was removed for now to
+   keep the popup focused on login. There is currently no in-UI way for a
+   user to revoke a single origin; clearing the extension's storage (or
+   reinstalling) is the only way. Restore that UI (or a dedicated options
+   page) before shipping this more broadly.
 
 Trade-offs versus a backend-brokered OAuth2 flow (no scopes narrower than
 "all cached data", no server-side audit trail, only works while the

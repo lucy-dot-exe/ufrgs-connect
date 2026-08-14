@@ -1,4 +1,4 @@
-import { addAllowedOrigin, getAllowedOrigins, removeAllowedOrigin } from "../lib/allowedOrigins";
+import { addAllowedOrigin } from "../lib/allowedOrigins";
 import { getCachedCurriculumAnalysis } from "../lib/curriculumCache";
 import { getSavedUsername, saveUsername } from "../lib/savedUsername";
 import type { ScrapeRequest, ScrapeResponse } from "../messages";
@@ -71,62 +71,3 @@ form.addEventListener("submit", async (event) => {
   }
   outputEl.textContent = JSON.stringify(response.data, null, 2);
 });
-
-// --- Connected sites -------------------------------------------------
-
-const toggleSitesButton = document.querySelector<HTMLButtonElement>("#toggle-sites-btn")!;
-const sitesSectionEl = document.querySelector<HTMLDivElement>("#sites-section")!;
-const addOriginForm = document.querySelector<HTMLFormElement>("#add-origin-form")!;
-const originInput = document.querySelector<HTMLInputElement>("#origin-input")!;
-const originList = document.querySelector<HTMLUListElement>("#origin-list")!;
-
-toggleSitesButton.addEventListener("click", () => {
-  const showing = !sitesSectionEl.hidden;
-  sitesSectionEl.hidden = showing;
-  toggleSitesButton.textContent = showing ? "Mostrar sites conectados" : "Ocultar sites conectados";
-});
-
-function normalizeOrigin(rawValue: string): string | null {
-  try {
-    return new URL(rawValue).origin;
-  } catch {
-    return null;
-  }
-}
-
-async function renderOriginList(): Promise<void> {
-  const origins = await getAllowedOrigins();
-  originList.replaceChildren(
-    ...origins.map((origin) => {
-      const li = document.createElement("li");
-      li.textContent = `${origin} `;
-
-      const removeButton = document.createElement("button");
-      removeButton.textContent = "Remover";
-      removeButton.type = "button";
-      removeButton.addEventListener("click", async () => {
-        await removeAllowedOrigin(origin);
-        await renderOriginList();
-      });
-
-      li.appendChild(removeButton);
-      return li;
-    })
-  );
-}
-
-addOriginForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const origin = normalizeOrigin(originInput.value);
-  if (!origin) {
-    statusEl.textContent = "URL inválida.";
-    return;
-  }
-
-  await addAllowedOrigin(origin);
-  originInput.value = "";
-  await renderOriginList();
-});
-
-renderOriginList();
