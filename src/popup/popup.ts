@@ -74,9 +74,17 @@ form.addEventListener("submit", async (event) => {
 
 // --- Connected sites -------------------------------------------------
 
+const toggleSitesButton = document.querySelector<HTMLButtonElement>("#toggle-sites-btn")!;
+const sitesSectionEl = document.querySelector<HTMLDivElement>("#sites-section")!;
 const addOriginForm = document.querySelector<HTMLFormElement>("#add-origin-form")!;
 const originInput = document.querySelector<HTMLInputElement>("#origin-input")!;
 const originList = document.querySelector<HTMLUListElement>("#origin-list")!;
+
+toggleSitesButton.addEventListener("click", () => {
+  const showing = !sitesSectionEl.hidden;
+  sitesSectionEl.hidden = showing;
+  toggleSitesButton.textContent = showing ? "Mostrar sites conectados" : "Ocultar sites conectados";
+});
 
 function normalizeOrigin(rawValue: string): string | null {
   try {
