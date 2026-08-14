@@ -21,6 +21,9 @@ const staticFiles = [
   ["src/offscreen/offscreen.html", "offscreen/offscreen.html"],
   ["src/consent/consent.html", "consent/consent.html"],
   ["src/consent/consent.css", "consent/consent.css"],
+  ["icons/icon16.png", "icons/icon16.png"],
+  ["icons/icon48.png", "icons/icon48.png"],
+  ["icons/icon128.png", "icons/icon128.png"],
 ];
 
 async function copyStaticFiles() {
