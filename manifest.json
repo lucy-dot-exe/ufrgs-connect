@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "description": "Unofficial browser extension that lets you securely fetch your own UFRGS academic data for use in third-party tools you approve.",
   "background": {
-    "service_worker": "src/background.js"
+    "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "src/popup/popup.html"
+    "default_popup": "popup/popup.html"
   },
   "permissions": ["storage", "cookies"],
   "host_permissions": [
@@ -16,7 +16,7 @@
   "content_scripts": [
     {
       "matches": ["https://www1.ufrgs.br/ufrgs/aluno*"],
-      "js": ["src/content/ufrgs-scraper.js"],
+      "js": ["content/ufrgs-scraper.js"],
       "run_at": "document_idle"
     }
   ],

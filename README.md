@@ -24,8 +24,17 @@ and that risk shouldn't be bundled into the main app.
 
 ## Development
 
+Written in TypeScript, bundled with [esbuild](https://esbuild.github.io/).
+
+```sh
+npm install
+npm run build     # one-off build -> dist/
+npm run watch      # rebuild on change
+npm run typecheck  # tsc --noEmit
+```
+
 Load unpacked in Chrome: `chrome://extensions` → enable Developer mode →
-"Load unpacked" → select this directory.
+"Load unpacked" → select the `dist/` directory (run `npm run build` first).
 
 ## License
 

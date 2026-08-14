@@ -6,7 +6,7 @@ file in sync with reality as the extension evolves.
 ## Trust boundaries
 
 - **UFRGS pages** (`https://www1.ufrgs.br/*`): the content script
-  (`src/content/ufrgs-scraper.js`) runs here to read authenticated pages. It
+  (`src/content/ufrgs-scraper.ts`) runs here to read authenticated pages. It
   must never `fetch()`/`XHR` to any non-`ufrgs.br` origin, and must never
   expose a `window.postMessage` bridge — a compromised or malicious script
   on a UFRGS page should not be able to talk to the extension.

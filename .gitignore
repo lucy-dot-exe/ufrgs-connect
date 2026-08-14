@@ -4,3 +4,6 @@ dist/
 *.pem
 *.xpi
 .DS_Store
+
+# Internal scraper research — never publish, may reference real page captures
+docs/scraper-notes/
