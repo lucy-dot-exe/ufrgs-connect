@@ -10,7 +10,8 @@ systems, using their own login, entirely inside their own browser.
 to any server we operate — the extension authenticates directly against
 UFRGS's own pages inside your browser and never transmits your password
 anywhere else. See [ARCHITECTURE.md](./ARCHITECTURE.md) for how that
-guarantee is enforced, not just promised.
+guarantee is enforced, not just promised, or [PRIVACY.md](./PRIVACY.md) for
+the full privacy policy.
 
 ## Status
 

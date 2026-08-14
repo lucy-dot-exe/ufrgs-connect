@@ -12,7 +12,8 @@ enviadas para nenhum servidor que operamos — a extensão autentica
 diretamente nas páginas da UFRGS, dentro do seu navegador, e nunca transmite
 sua senha para nenhum outro lugar. Veja [ARCHITECTURE.md](./ARCHITECTURE.md)
 (em inglês) para entender como essa garantia é *aplicada*, não apenas
-prometida.
+prometida, ou [PRIVACY.pt-BR.md](./PRIVACY.pt-BR.md) para a política de
+privacidade completa.
 
 ## Status
 
