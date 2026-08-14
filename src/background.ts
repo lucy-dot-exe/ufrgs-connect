@@ -1,8 +1,19 @@
 // Service worker: owns all communication with UFRGS and the popup. No
 // network calls to any third-party origin happen here — see ARCHITECTURE.md.
 
+import { isOriginAllowed } from "./lib/allowedOrigins";
+import { getCachedCurriculumAnalysis, saveCurriculumAnalysis } from "./lib/curriculumCache";
 import { login, fetchCurriculumAnalysisHtml } from "./lib/ufrgsClient";
-import type { ParseRequest, ParseResponse, ScrapeRequest, ScrapeResponse } from "./messages";
+import type {
+  GetDataRequest,
+  GetDataResponse,
+  ParseRequest,
+  ParseResponse,
+  RequestAccessRequest,
+  RequestAccessResponse,
+  ScrapeRequest,
+  ScrapeResponse,
+} from "./messages";
 
 chrome.runtime.onInstalled.addListener(() => {
   console.log("UFRGS Connect installed.");
@@ -41,15 +52,107 @@ async function scrapeCurriculumAnalysis(username: string, password: string): Pro
       return { ok: false, error: parsed.error };
     }
 
+    await saveCurriculumAnalysis(parsed.data);
     return { ok: true, data: parsed.data };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
 }
 
+// Internal messages — from this extension's own popup only (onMessage is not
+// reachable by external web pages unless they're also listed in
+// externally_connectable, which is handled separately below).
 chrome.runtime.onMessage.addListener((message: ScrapeRequest, _sender, sendResponse) => {
   if (message?.type !== "SCRAPE_CURRICULUM_ANALYSIS") return undefined;
 
   scrapeCurriculumAnalysis(message.username, message.password).then(sendResponse);
   return true; // keep the message channel open for the async sendResponse above
 });
+
+// windowId of an already-open consent prompt per origin, so a page spamming
+// requests doesn't spawn a new window each time — only in-memory, so a
+// service-worker restart just means a duplicate window in the rare case a
+// prompt was already open; not a correctness issue.
+const pendingConsentWindows = new Map<string, number>();
+
+chrome.windows.onRemoved.addListener((windowId) => {
+  for (const [origin, id] of pendingConsentWindows) {
+    if (id === windowId) pendingConsentWindows.delete(origin);
+  }
+});
+
+async function openConsentWindow(origin: string): Promise<void> {
+  const existingWindowId = pendingConsentWindows.get(origin);
+  if (existingWindowId !== undefined) {
+    try {
+      await chrome.windows.update(existingWindowId, { focused: true });
+      return;
+    } catch {
+      pendingConsentWindows.delete(origin); // window was already closed
+    }
+  }
+
+  const url = chrome.runtime.getURL(
+    `consent/consent.html?origin=${encodeURIComponent(origin)}`
+  );
+  const win = await chrome.windows.create({ url, type: "popup", width: 380, height: 220 });
+  if (win.id !== undefined) {
+    pendingConsentWindows.set(origin, win.id);
+  }
+}
+
+// External messages — from any web page (externally_connectable is
+// deliberately *://*/*, see ARCHITECTURE.md). sender.origin is verified by
+// Chrome itself, not spoofable by page script, so it's the actual gate: only
+// origins the user has explicitly approved get a response, and even then
+// only already-cached data — never credentials or a live login.
+chrome.runtime.onMessageExternal.addListener(
+  (message: GetDataRequest | RequestAccessRequest, sender, sendResponse) => {
+    const origin = sender.origin;
+    if (!origin) return undefined;
+
+    if (message?.type === "GET_CURRICULUM_ANALYSIS") {
+      (async () => {
+        if (!(await isOriginAllowed(origin))) {
+          const response: GetDataResponse = {
+            ok: false,
+            error: "Origin not authorized. Call REQUEST_ACCESS or approve it from the popup.",
+          };
+          sendResponse(response);
+          return;
+        }
+
+        const cached = await getCachedCurriculumAnalysis();
+        if (!cached) {
+          const response: GetDataResponse = {
+            ok: false,
+            error: "No data yet. Open the UFRGS Connect extension and fetch it first.",
+          };
+          sendResponse(response);
+          return;
+        }
+
+        const response: GetDataResponse = { ok: true, data: cached.data, fetchedAt: cached.fetchedAt };
+        sendResponse(response);
+      })();
+      return true; // keep the message channel open for the async sendResponse above
+    }
+
+    if (message?.type === "REQUEST_ACCESS") {
+      (async () => {
+        if (await isOriginAllowed(origin)) {
+          const response: RequestAccessResponse = { ok: true };
+          sendResponse(response);
+          return;
+        }
+
+        await openConsentWindow(origin);
+        const response: RequestAccessResponse = { ok: false, pending: true };
+        sendResponse(response);
+      })();
+      return true; // keep the message channel open for the async sendResponse above
+    }
+
+    return undefined;
+  }
+);

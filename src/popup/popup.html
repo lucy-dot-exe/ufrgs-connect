@@ -18,6 +18,23 @@
     </form>
     <p id="status"></p>
     <pre id="output"></pre>
+
+    <h2>Sites conectados</h2>
+    <p class="hint">
+      Sites listados aqui podem ler os últimos dados buscados, sem acesso à
+      sua senha.
+    </p>
+    <form id="add-origin-form">
+      <input
+        id="origin-input"
+        type="text"
+        placeholder="https://exemplo.com"
+        required
+      />
+      <button type="submit">Permitir</button>
+    </form>
+    <ul id="origin-list"></ul>
+
     <script src="popup.js"></script>
   </body>
 </html>

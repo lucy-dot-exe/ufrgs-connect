@@ -47,3 +47,27 @@ export type ScrapeResponse =
 export type ParseResponse =
   | { ok: true; data: CurriculumAnalysis }
   | { ok: false; error: string };
+
+// Sent by external web pages (chrome.runtime.onMessageExternal) — the only
+// external-facing request. Read-only: credentials are never accepted here.
+export interface GetDataRequest {
+  type: "GET_CURRICULUM_ANALYSIS";
+}
+
+export type GetDataResponse =
+  | { ok: true; data: CurriculumAnalysis; fetchedAt: number }
+  | { ok: false; error: string };
+
+// Sent by external web pages to ask the user to approve their origin — the
+// site-initiated counterpart to GetDataRequest, similar to how a page
+// requests a native browser permission. Never auto-approved: always either
+// "already approved" or "a consent window was opened, ask again once the
+// user responds."
+export interface RequestAccessRequest {
+  type: "REQUEST_ACCESS";
+}
+
+export type RequestAccessResponse =
+  | { ok: true }
+  | { ok: false; pending: true }
+  | { ok: false; pending: false; error: string };

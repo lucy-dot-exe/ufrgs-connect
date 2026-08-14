@@ -1,0 +1,22 @@
+body {
+  width: 340px;
+  font-family: system-ui, sans-serif;
+  padding: 16px;
+}
+
+h1 {
+  font-size: 16px;
+  margin: 0 0 12px;
+}
+
+#message {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}

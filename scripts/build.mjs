@@ -11,6 +11,7 @@ const entryPoints = [
   "src/content/ufrgs-scraper.ts",
   "src/popup/popup.ts",
   "src/offscreen/offscreen.ts",
+  "src/consent/consent.ts",
 ];
 
 const staticFiles = [
@@ -18,6 +19,8 @@ const staticFiles = [
   ["src/popup/popup.html", "popup/popup.html"],
   ["src/popup/popup.css", "popup/popup.css"],
   ["src/offscreen/offscreen.html", "offscreen/offscreen.html"],
+  ["src/consent/consent.html", "consent/consent.html"],
+  ["src/consent/consent.css", "consent/consent.css"],
 ];
 
 async function copyStaticFiles() {

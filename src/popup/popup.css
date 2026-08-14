@@ -28,3 +28,42 @@ form button {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+h2 {
+  font-size: 14px;
+  margin-top: 18px;
+}
+
+.hint {
+  font-size: 11px;
+  color: #555;
+  margin-top: 2px;
+}
+
+#add-origin-form {
+  flex-direction: row;
+  margin-top: 6px;
+}
+
+#add-origin-form input {
+  flex: 1;
+}
+
+#add-origin-form button {
+  margin-top: 0;
+}
+
+#origin-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+#origin-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid #eee;
+}

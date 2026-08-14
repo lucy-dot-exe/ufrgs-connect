@@ -1,3 +1,4 @@
+import { addAllowedOrigin, getAllowedOrigins, removeAllowedOrigin } from "../lib/allowedOrigins";
 import type { ScrapeRequest, ScrapeResponse } from "../messages";
 
 const form = document.querySelector<HTMLFormElement>("#login-form")!;
@@ -29,3 +30,54 @@ form.addEventListener("submit", async (event) => {
   statusEl.textContent = "Pronto.";
   outputEl.textContent = JSON.stringify(response.data, null, 2);
 });
+
+// --- Connected sites -------------------------------------------------
+
+const addOriginForm = document.querySelector<HTMLFormElement>("#add-origin-form")!;
+const originInput = document.querySelector<HTMLInputElement>("#origin-input")!;
+const originList = document.querySelector<HTMLUListElement>("#origin-list")!;
+
+function normalizeOrigin(rawValue: string): string | null {
+  try {
+    return new URL(rawValue).origin;
+  } catch {
+    return null;
+  }
+}
+
+async function renderOriginList(): Promise<void> {
+  const origins = await getAllowedOrigins();
+  originList.replaceChildren(
+    ...origins.map((origin) => {
+      const li = document.createElement("li");
+      li.textContent = `${origin} `;
+
+      const removeButton = document.createElement("button");
+      removeButton.textContent = "Remover";
+      removeButton.type = "button";
+      removeButton.addEventListener("click", async () => {
+        await removeAllowedOrigin(origin);
+        await renderOriginList();
+      });
+
+      li.appendChild(removeButton);
+      return li;
+    })
+  );
+}
+
+addOriginForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const origin = normalizeOrigin(originInput.value);
+  if (!origin) {
+    statusEl.textContent = "URL inválida.";
+    return;
+  }
+
+  await addAllowedOrigin(origin);
+  originInput.value = "";
+  await renderOriginList();
+});
+
+renderOriginList();
