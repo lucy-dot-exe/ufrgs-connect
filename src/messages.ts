@@ -57,8 +57,8 @@ export type ParseResponse =
   | { ok: true; data: CurriculumAnalysis }
   | { ok: false; error: string };
 
-// Sent by external web pages (chrome.runtime.onMessageExternal) — the only
-// external-facing request. Read-only: credentials are never accepted here.
+// Sent by external web pages (chrome.runtime.onMessageExternal) to read the
+// cached data. Read-only: credentials are never accepted here.
 export interface GetDataRequest {
   type: "GET_CURRICULUM_ANALYSIS";
 }
@@ -93,3 +93,16 @@ export interface OpenLoginRequest {
 }
 
 export type OpenLoginResponse = { ok: true } | { ok: false; error: string };
+
+// Sent by external web pages to wipe the cached curriculum data (the same
+// effect as clicking "Limpar dados" in the popup). Only ever affects the
+// cache, never the origin's approval -- GET_CURRICULUM_ANALYSIS will start
+// failing with "No data yet" afterward, not "Origin not authorized". Gated
+// the same way as GET_CURRICULUM_ANALYSIS: only approved origins can call
+// it, since an unapproved page has no legitimate reason to touch data it
+// can't even read.
+export interface ClearDataRequest {
+  type: "CLEAR_DATA";
+}
+
+export type ClearDataResponse = { ok: true } | { ok: false; error: string };

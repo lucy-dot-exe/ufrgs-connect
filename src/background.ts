@@ -2,9 +2,11 @@
 // network calls to any third-party origin happen here — see ARCHITECTURE.md.
 
 import { isOriginAllowed } from "./lib/allowedOrigins";
-import { getCachedCurriculumAnalysis, saveCurriculumAnalysis } from "./lib/curriculumCache";
+import { clearCurriculumAnalysis, getCachedCurriculumAnalysis, saveCurriculumAnalysis } from "./lib/curriculumCache";
 import { login, fetchCurriculumAnalysisHtml } from "./lib/ufrgsClient";
 import type {
+  ClearDataRequest,
+  ClearDataResponse,
   GetDataRequest,
   GetDataResponse,
   OpenLoginRequest,
@@ -150,61 +152,120 @@ async function openLoginWindow(origin: string): Promise<void> {
 
 // External messages — from any web page (externally_connectable is
 // deliberately *://*/*, see ARCHITECTURE.md). sender.origin is verified by
-// Chrome itself, not spoofable by page script, so it's the actual gate: only
-// origins the user has explicitly approved get a response, and even then
-// only already-cached data — never credentials or a live login.
+// Chrome itself, not spoofable by page script, so it's the actual gate:
+// GET_CURRICULUM_ANALYSIS and CLEAR_DATA only respond to origins the user
+// has explicitly approved; REQUEST_ACCESS and OPEN_LOGIN work for any
+// origin since they're the approval/login entry points themselves. None of
+// these ever expose credentials or a live login to the page — only
+// already-cached data, or a window where the user types their password
+// directly into the extension.
 chrome.runtime.onMessageExternal.addListener(
-  (message: GetDataRequest | RequestAccessRequest | OpenLoginRequest, sender, sendResponse) => {
+  (
+    message: GetDataRequest | RequestAccessRequest | OpenLoginRequest | ClearDataRequest,
+    sender,
+    sendResponse
+  ) => {
     const origin = sender.origin;
     if (!origin) return undefined;
 
     if (message?.type === "GET_CURRICULUM_ANALYSIS") {
       (async () => {
-        if (!(await isOriginAllowed(origin))) {
+        try {
+          if (!(await isOriginAllowed(origin))) {
+            const response: GetDataResponse = {
+              ok: false,
+              error: "Origin not authorized. Call REQUEST_ACCESS or OPEN_LOGIN.",
+            };
+            sendResponse(response);
+            return;
+          }
+
+          const cached = await getCachedCurriculumAnalysis();
+          if (!cached) {
+            const response: GetDataResponse = {
+              ok: false,
+              error: "No data yet. Open the UFRGS Connect extension and fetch it first.",
+            };
+            sendResponse(response);
+            return;
+          }
+
+          const response: GetDataResponse = { ok: true, data: cached.data, fetchedAt: cached.fetchedAt };
+          sendResponse(response);
+        } catch (err) {
           const response: GetDataResponse = {
             ok: false,
-            error: "Origin not authorized. Call REQUEST_ACCESS or approve it from the popup.",
+            error: err instanceof Error ? err.message : String(err),
           };
           sendResponse(response);
-          return;
         }
-
-        const cached = await getCachedCurriculumAnalysis();
-        if (!cached) {
-          const response: GetDataResponse = {
-            ok: false,
-            error: "No data yet. Open the UFRGS Connect extension and fetch it first.",
-          };
-          sendResponse(response);
-          return;
-        }
-
-        const response: GetDataResponse = { ok: true, data: cached.data, fetchedAt: cached.fetchedAt };
-        sendResponse(response);
       })();
       return true; // keep the message channel open for the async sendResponse above
     }
 
     if (message?.type === "REQUEST_ACCESS") {
       (async () => {
-        if (await isOriginAllowed(origin)) {
-          const response: RequestAccessResponse = { ok: true };
-          sendResponse(response);
-          return;
-        }
+        try {
+          if (await isOriginAllowed(origin)) {
+            const response: RequestAccessResponse = { ok: true };
+            sendResponse(response);
+            return;
+          }
 
-        await openConsentWindow(origin);
-        const response: RequestAccessResponse = { ok: false, pending: true };
-        sendResponse(response);
+          await openConsentWindow(origin);
+          const response: RequestAccessResponse = { ok: false, pending: true };
+          sendResponse(response);
+        } catch (err) {
+          const response: RequestAccessResponse = {
+            ok: false,
+            pending: false,
+            error: err instanceof Error ? err.message : String(err),
+          };
+          sendResponse(response);
+        }
       })();
       return true; // keep the message channel open for the async sendResponse above
     }
 
     if (message?.type === "OPEN_LOGIN") {
       (async () => {
-        await openLoginWindow(origin);
-        const response: OpenLoginResponse = { ok: true };
-        sendResponse(response);
+        try {
+          await openLoginWindow(origin);
+          const response: OpenLoginResponse = { ok: true };
+          sendResponse(response);
+        } catch (err) {
+          const response: OpenLoginResponse = {
+            ok: false,
+            error: err instanceof Error ? err.message : String(err),
+          };
+          sendResponse(response);
+        }
+      })();
+      return true; // keep the message channel open for the async sendResponse above
+    }
+
+    if (message?.type === "CLEAR_DATA") {
+      (async () => {
+        try {
+          if (!(await isOriginAllowed(origin))) {
+            const response: ClearDataResponse = {
+              ok: false,
+              error: "Origin not authorized. Call REQUEST_ACCESS or OPEN_LOGIN.",
+            };
+            sendResponse(response);
+            return;
+          }
+
+          await clearCurriculumAnalysis();
+          const response: ClearDataResponse = { ok: true };
+          sendResponse(response);
+        } catch (err) {
+          const response: ClearDataResponse = {
+            ok: false,
+            error: err instanceof Error ? err.message : String(err),
+          };
+          sendResponse(response);
+        }
       })();
       return true; // keep the message channel open for the async sendResponse above
     }
